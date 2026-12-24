@@ -1,98 +1,79 @@
-# 🛡️ Misinfo Shield
+# Misinfo Shield
 
 **AI-powered misinformation, scam, and fake news detection for Pakistan's digital landscape.**
 
-Misinfo Shield analyzes text, images, and audio to detect scams, fake news, religious misinformation, and political rumors — with multilingual support for English, Urdu, and Roman Urdu.
+Misinfo Shield analyzes text, images, and audio to detect scams, fake news, religious misinformation, and political rumors, with multilingual support for English, Urdu, and Roman Urdu.
 
----
-
-## 🌐 Live Demo
+## Live Demo
 
 | Layer | Platform | URL |
 |-------|----------|-----|
-| Frontend | Vercel | *https://misinfo-shield.vercel.app/* |
-| Backend API | Hugging Face Spaces | *https://huggingface.co/spaces/muqadasilyas/Misinfo-Shield* |
+| Frontend | Vercel | https://misinfo-shield.vercel.app/ |
+| Backend API | Hugging Face Spaces | https://huggingface.co/spaces/muqadasilyas/Misinfo-Shield |
 
----
+## Features
 
-## ✨ Features
+- **Text Analysis:** Paste any suspicious message or news snippet
+- **Image Analysis:** Upload screenshots; OCR extracts and scans the text
+- **Voice Analysis:** Upload audio; Whisper transcribes and scans it
+- **Multilingual:** Detects English, Urdu, and Roman Urdu content
+- **Risk Scoring:** 0–100 animated risk meter (LOW / MEDIUM / HIGH)
+- **Threat Indicators:** Financial scam, urgency, authority impersonation, emotional triggers, suspicious links, fake news
+- **Religious Verification:** Flags fabricated or misquoted Quranic Ayat / Hadith
+- **Political Rumor Detection:** Identifies manipulation and propaganda
+- **Downloadable Reports:** Export analysis as a `.txt` report
+- **Scan History:** Last 20 scans stored locally in the browser
 
-- 📝 **Text Analysis** — Paste any suspicious message or news snippet
-- 🖼️ **Image Analysis** — Upload screenshots; OCR extracts and scans the text
-- 🎙️ **Voice Analysis** — Upload audio; Whisper transcribes and scans it
-- 🌐 **Multilingual** — Detects English, Urdu, and Roman Urdu content
-- 📊 **Risk Scoring** — 0–100 animated risk meter (LOW / MEDIUM / HIGH)
-- 🔍 **Threat Indicators** — Financial scam, urgency, authority impersonation, emotional triggers, suspicious links, fake news
-- 🕌 **Religious Verification** — Flags fabricated or misquoted Quranic Ayat / Hadith
-- 🗳️ **Political Rumor Detection** — Identifies manipulation and propaganda
-- 📥 **Downloadable Reports** — Export analysis as a `.txt` report
-- 🗂️ **Scan History** — Last 20 scans stored locally in the browser
-
----
-
-## 🏗️ Architecture
+## Architecture
 
 ```
 misinfo-shield/
-├── frontend/          # React + TypeScript (deployed on Vercel)
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── HeroSection.tsx
-│   │   │   ├── InputSection.tsx
-│   │   │   ├── ResultsSection.tsx
-│   │   │   ├── RiskMeter.tsx
-│   │   │   ├── IndicatorsGrid.tsx
-│   │   │   └── ScanHistory.tsx
-│   │   ├── lib/
-│   │   │   └── analysis.ts      # API call helpers
-│   │   └── pages/
-│   │       └── Index.tsx
-│   └── package.json
-│
-└── backend/           # FastAPI + Python (deployed on Hugging Face Spaces)
-    ├── app.py         # API routes: /analyze/text, /analyze/image, /analyze/voice
-    ├── utils.py       # Whisper + Tesseract helpers
+├── frontend/              # React + TypeScript (Vercel)
+│   └── src/
+│       ├── components/    # HeroSection, InputSection, ResultsSection,
+│       │                  # RiskMeter, IndicatorsGrid, ScanHistory
+│       ├── lib/analysis.ts    # API call helpers
+│       └── pages/Index.tsx
+└── backend/               # FastAPI + Python (Hugging Face Spaces)
+    ├── app.py             # API routes: /analyze/text, /analyze/image, /analyze/voice
+    ├── analyzer.py        # Analysis logic and validation
+    ├── tests/             # Unit tests
     ├── requirements.txt
     ├── packages.txt
     └── Dockerfile
 ```
 
----
+## Tech Stack
 
-## 🧠 Tech Stack
-
-### Frontend
 | Tool | Purpose |
 |------|---------|
 | React + TypeScript | UI framework |
 | Tailwind CSS | Styling |
 | Lucide React | Icons |
-| Vercel | Hosting |
-
-### Backend
-| Tool | Purpose |
-|------|---------|
+| Vercel | Frontend hosting |
 | FastAPI | REST API framework |
-| Groq (LLaMA 3.1 8B) | AI inference for misinformation detection |
+| Groq (gpt-oss-20b) | AI inference for misinformation detection |
 | OpenAI Whisper (base) | Audio transcription |
 | Tesseract OCR | Text extraction from images |
 | Pillow | Image processing |
 | Docker | Containerized deployment |
 | Hugging Face Spaces | Backend hosting |
 
----
+## Input Validation and Error Handling
 
-## 🚀 Getting Started (Local Development)
+- Empty text and text over 2,000 characters are rejected.
+- Only English, Urdu, and Roman Urdu script is accepted.
+- Model and file errors are shown as messages on the page.
+
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 18+
 - Python 3.10+
-- Tesseract OCR installed (`sudo apt install tesseract-ocr`)
-- FFmpeg installed (`sudo apt install ffmpeg`)
+- Tesseract OCR with Urdu data (`sudo apt install tesseract-ocr tesseract-ocr-urd`)
+- FFmpeg (`sudo apt install ffmpeg`)
 - A [Groq API key](https://console.groq.com)
-
----
 
 ### Backend Setup
 
@@ -103,9 +84,7 @@ export GROQ_API_KEY=your_key_here
 uvicorn app:app --reload --port 8000
 ```
 
-Backend will be live at `http://localhost:8000`.
-
----
+The backend runs at `http://localhost:8000`.
 
 ### Frontend Setup
 
@@ -126,11 +105,16 @@ Then run:
 npm run dev
 ```
 
-Frontend will be live at `http://localhost:5173`.
+The frontend runs at `http://localhost:8080`.
 
----
+### Testing
 
-## 🔌 API Reference
+```bash
+cd backend
+python -m pytest
+```
+
+## API Reference
 
 ### `POST /analyze/text`
 
@@ -156,23 +140,17 @@ Frontend will be live at `http://localhost:5173`.
 }
 ```
 
----
-
 ### `POST /analyze/image`
 
 - **Body:** `multipart/form-data` with field `file` (image file)
-- **Response:** `{ extracted_text, result }` — same result structure as above
-
----
+- **Response:** `{ extracted_text, result }`, with the same result structure as above
 
 ### `POST /analyze/voice`
 
 - **Body:** `multipart/form-data` with field `file` (audio file)
-- **Response:** `{ transcription, result }` — same result structure as above
+- **Response:** `{ transcription, result }`, with the same result structure as above
 
----
-
-## 🐳 Docker (Backend)
+## Docker (Backend)
 
 ```bash
 cd backend
@@ -180,15 +158,13 @@ docker build -t misinfo-shield-backend .
 docker run -e GROQ_API_KEY=your_key_here -p 7860:7860 misinfo-shield-backend
 ```
 
----
+## Deployment
 
-## 📦 Deployment
+### Backend (Hugging Face Spaces)
 
-### Backend → Hugging Face Spaces
-
-1. Create a new Space on [huggingface.co](https://huggingface.co) with **Docker** SDK
-2. Add your `GROQ_API_KEY` in Space Settings → Repository Secrets
-3. Push the `backend/` folder contents to the Space repository
+1. Create a new Space on [Hugging Face](https://huggingface.co) with the **Docker** SDK.
+2. Add your `GROQ_API_KEY` in Space Settings → Repository Secrets.
+3. Push the `backend/` folder contents to the Space repository:
 
 ```bash
 git clone https://huggingface.co/spaces/YOUR_USERNAME/misinfo-shield-backend
@@ -197,16 +173,14 @@ cd misinfo-shield-backend
 git add . && git commit -m "deploy" && git push
 ```
 
-### Frontend → Vercel
+### Frontend (Vercel)
 
-1. Push the `frontend/` folder to GitHub
-2. Import the repo on [vercel.com](https://vercel.com)
-3. Set the environment variable `VITE_API_URL` to your Hugging Face Space URL
-4. Deploy
+1. Push the `frontend/` folder to GitHub.
+2. Import the repo on [Vercel](https://vercel.com).
+3. Set the environment variable `VITE_API_URL` to your Hugging Face Space URL.
+4. Deploy.
 
----
-
-## 🌍 Use Cases
+## Use Cases
 
 - Verifying WhatsApp forwards before sharing
 - Checking if a government announcement is real
@@ -214,22 +188,16 @@ git add . && git commit -m "deploy" && git push
 - Identifying political propaganda and rumors
 - Analyzing suspicious voice messages or screenshots
 
----
-
-## ⚠️ Disclaimer
+## Disclaimer
 
 Misinfo Shield is a research and awareness tool. Results are AI-generated and should not be treated as legal or journalistic fact-checking. Always verify critical information through official sources.
 
----
-
-## 👩‍💻 Author
+## Author
 
 **Muqadas Ilyas**  
-Software Engineering Student — NIIT, Lahore  
+Software Engineering Student, NIIT, Lahore  
 [LinkedIn](https://linkedin.com/in/muqadas-ilyas-8681923b5) · muqadasilyas2005@gmail.com
 
----
+## License
 
-## 📄 License
-
-MIT License — free to use, modify, and distribute with attribution.
+MIT License: free to use, modify, and distribute with attribution.
