@@ -3,11 +3,11 @@ import os
 import tempfile
 
 import pytesseract
-import whisper
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from PIL import Image
+from transformers import pipeline
 
 from analyzer import INDICATORS, AnalysisError, InputError, analyze
 
@@ -24,7 +24,7 @@ indicators (true/false for each of: {", ".join(INDICATORS)}), explanation (strin
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
-whisper_model = whisper.load_model("base")
+speech_to_text = pipeline("automatic-speech-recognition", model="openai/whisper-base")
 
 
 def ask_groq(text):
@@ -60,6 +60,8 @@ def analyze_image(file: UploadFile = File(...)):
         text = pytesseract.image_to_string(image, lang="eng+urd")
     except Exception:
         raise HTTPException(400, "Could not read this image.")
+    if not text.strip():
+        raise HTTPException(400, "No readable text was found in this image.")
     return {"extracted_text": text, "result": run_analysis(text)}
 
 
@@ -70,7 +72,9 @@ def analyze_voice(file: UploadFile = File(...)):
         with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
             tmp.write(file.file.read())
             tmp.flush()
-            text = whisper_model.transcribe(tmp.name)["text"]
+            text = speech_to_text(tmp.name, chunk_length_s=30)["text"]
     except Exception:
         raise HTTPException(400, "Could not read this audio file.")
+    if not text.strip():
+        raise HTTPException(400, "No speech was detected in this audio.")
     return {"transcription": text, "result": run_analysis(text)}
