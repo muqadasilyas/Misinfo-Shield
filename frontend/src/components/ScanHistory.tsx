@@ -11,7 +11,7 @@ const ScanHistory = ({ history, onSelect, onClear }: ScanHistoryProps) => {
   if (history.length === 0) return null;
 
   const getRiskColor = (score: number) =>
-    score >= 70 ? "text-danger" : score >= 40 ? "text-warning" : "text-safe";
+    score >= 7 ? "text-danger" : score >= 4 ? "text-warning" : "text-safe";
 
   return (
     <section className="mx-auto max-w-3xl px-4">
