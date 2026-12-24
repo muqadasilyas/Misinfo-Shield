@@ -9,10 +9,12 @@ interface ResultsSectionProps {
 }
 
 const ResultsSection = ({ result, inputText }: ResultsSectionProps) => {
+  const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const highlightText = () => {
-    let highlighted = inputText;
+    let highlighted = esc(inputText);
     result.suspicious_phrases.forEach((phrase) => {
-      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = esc(phrase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp(`(${escaped})`, "gi");
       highlighted = highlighted.replace(
         regex,
