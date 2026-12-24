@@ -6,6 +6,7 @@ interface InputSectionProps {
   onAnalyzeText: (text: string) => void;
   onAnalyzeImage: (file: File) => void;
   onAnalyzeVoice: (file: File) => void;
+  onError: (message: string) => void;
   isAnalyzing: boolean;
 }
 
@@ -14,6 +15,7 @@ const InputSection = ({
   onAnalyzeImage,
   onAnalyzeVoice,
   isAnalyzing,
+  onError
 }: InputSectionProps) => {
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -21,10 +23,11 @@ const InputSection = ({
   const MAX_CHARS = 2000;
 
   const handleAnalyze = useCallback(() => {
-    if (activeTab === "text" && text.trim()) onAnalyzeText(text.trim());
-    if (activeTab === "image" && file) onAnalyzeImage(file);
-    if (activeTab === "voice" && file) onAnalyzeVoice(file);
-  }, [activeTab, text, file]);
+  if (activeTab === "text") onAnalyzeText(text.trim());
+  else if (!file) onError("Please choose a file first.");
+  else if (activeTab === "image") onAnalyzeImage(file);
+  else onAnalyzeVoice(file);
+}, [activeTab, text, file, onAnalyzeText, onAnalyzeImage, onAnalyzeVoice, onError]);
 
   const tabs = [
     { id: "text" as const, icon: Type, label: "Text" },
@@ -39,7 +42,7 @@ const InputSection = ({
         {tabs.map(({ id, icon: Icon, label }) => (
           <button
             key={id}
-            onClick={() => setActiveTab(id)}
+            onClick={() => { setActiveTab(id); setFile(null); onError(""); }}
             className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all ${
               activeTab === id
                 ? "bg-primary text-primary-foreground shadow glow-green"
@@ -61,6 +64,7 @@ const InputSection = ({
             rows={5}
             className="w-full p-4 bg-transparent"
           />
+          <p className="px-4 pb-2 text-right text-xs text-muted-foreground">{text.length} / {MAX_CHARS}</p>
         </div>
       )}
 
