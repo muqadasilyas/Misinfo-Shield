@@ -23,55 +23,42 @@ export interface ScanHistoryItem {
   timestamp: number;
 }
 
-export const API_BASE = "https://muqadasilyas-misinfo-shield.hf.space";
+export const API_BASE =
+  import.meta.env.VITE_API_URL || "https://muqadasilyas-misinfo-shield.hf.space";
 
-export async function analyzeText(text: string): Promise<AnalysisResult> {
-  const res = await fetch(`${API_BASE}/analyze/text`, {
+async function request(path: string, init: RequestInit) {
+  const res = await fetch(`${API_BASE}${path}`, init).catch(() => {
+    throw new Error("Cannot reach the server. Check your internet and try again.");
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    throw new Error(
+      typeof data?.detail === "string" ? data.detail : "Something went wrong. Please try again."
+    );
+  }
+  return data;
+}
+
+function upload(path: string, file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  return request(path, { method: "POST", body });
+}
+
+export function analyzeText(text: string): Promise<AnalysisResult> {
+  return request("/analyze/text", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
-  if (!res.ok) 
-    throw new Error((await res.json()).detail);
-  return await res.json();
 }
 
-export async function analyzeImage(file: File): Promise<{ extracted_text: string; result: AnalysisResult }> {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const res = await fetch(`${API_BASE}/analyze/image`, {
-    method: "POST",
-    body: formData,
-  });
-  if (!res.ok) 
-    throw new Error((await res.json()).detail);
-  return await res.json();
+export function analyzeImage(file: File): Promise<{ extracted_text: string; result: AnalysisResult }> {
+  return upload("/analyze/image", file);
 }
 
-export async function analyzeVoice(file: File) {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const res = await fetch("https://muqadasilyas-misinfo-shield.hf.space/analyze/voice", {
-    method: "POST",
-    body: formData,
-  });
-  
-  if (!res.ok) {
-    throw new Error("Voice API failed");
-  }
-
-  const data = await res.json();
- console.log("VOICE API RAW:", data);
-
-  // ✅ Validate backend response shape
-  if (!data.transcription || !data.result) {
-    console.error("Invalid response from voice API", data);
-    throw new Error("Invalid voice response");
-  }
-
-  return data; // { transcription, result }
+export function analyzeVoice(file: File): Promise<{ transcription: string; result: AnalysisResult }> {
+  return upload("/analyze/voice", file);
 }
 
 
