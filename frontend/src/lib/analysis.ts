@@ -31,7 +31,8 @@ export async function analyzeText(text: string): Promise<AnalysisResult> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
-
+  if (!res.ok) 
+    throw new Error((await res.json()).detail);
   return await res.json();
 }
 
@@ -43,7 +44,8 @@ export async function analyzeImage(file: File): Promise<{ extracted_text: string
     method: "POST",
     body: formData,
   });
-
+  if (!res.ok) 
+    throw new Error((await res.json()).detail);
   return await res.json();
 }
 
