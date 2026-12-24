@@ -16,6 +16,7 @@ const HISTORY_KEY = "misinfo-shield-history";
 
 const Index = () => {
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [error, setError] = useState("");
   const [inputText, setInputText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [history, setHistory] = useState<ScanHistoryItem[]>(() => {
@@ -33,6 +34,12 @@ const Index = () => {
   // -------- TEXT --------
   const handleAnalyzeText = useCallback(async (text: string) => {
     setInputText(text);
+    if (!text.trim()) {
+      setResult(null);
+      setError("Please enter some text.");
+      return;
+    }
+    setError("");
     setIsAnalyzing(true);
     setResult(null);
 
@@ -49,8 +56,7 @@ const Index = () => {
 
       setHistory((prev) => [item, ...prev].slice(0, 20));
     } catch (err) {
-      alert((err as Error).message);
-      console.error("Text analysis failed", err);
+      setError((err as Error).message);
     } finally {
       setIsAnalyzing(false);
     }
@@ -58,6 +64,7 @@ const Index = () => {
 
   // -------- IMAGE --------
   const handleAnalyzeImage = useCallback(async (file: File) => {
+    setError("");
     setIsAnalyzing(true);
     setResult(null);
 
@@ -76,8 +83,7 @@ const Index = () => {
 
       setHistory((prev) => [item, ...prev].slice(0, 20));
     } catch (err) {
-      alert((err as Error).message);
-      console.error("Image analysis failed", err);
+      setError((err as Error).message);
     } finally {
       setIsAnalyzing(false);
     }
@@ -85,6 +91,7 @@ const Index = () => {
 
 // -------- VOICE --------
 const handleAnalyzeVoice = useCallback(async (file: File) => {
+  setError("");
   setIsAnalyzing(true);
   setResult(null);
 
@@ -108,8 +115,7 @@ setResult(res.result);
 
     setHistory((prev) => [item, ...prev].slice(0, 20));
   } catch (err) {
-  console.error("Voice analysis failed", err);
-  alert("Voice analysis failed. Please try another audio file.");
+  setError((err as Error).message);
 
   } finally {
     setIsAnalyzing(false);
@@ -118,6 +124,7 @@ setResult(res.result);
 
 
   const handleSelectHistory = useCallback((item: ScanHistoryItem) => {
+    setError("");
     setResult(item.result);
     setInputText(item.text);
   }, []);
