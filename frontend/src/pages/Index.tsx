@@ -49,6 +49,7 @@ const Index = () => {
 
       setHistory((prev) => [item, ...prev].slice(0, 20));
     } catch (err) {
+      alert((err as Error).message);
       console.error("Text analysis failed", err);
     } finally {
       setIsAnalyzing(false);
@@ -75,6 +76,7 @@ const Index = () => {
 
       setHistory((prev) => [item, ...prev].slice(0, 20));
     } catch (err) {
+      alert((err as Error).message);
       console.error("Image analysis failed", err);
     } finally {
       setIsAnalyzing(false);
