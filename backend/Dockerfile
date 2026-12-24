@@ -2,7 +2,7 @@ FROM python:3.10
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y tesseract-ocr
+RUN apt-get update && apt-get install -y tesseract-ocr tesseract-ocr-urd
 
 RUN apt-get update && apt-get install -y ffmpeg
 COPY requirements.txt .
