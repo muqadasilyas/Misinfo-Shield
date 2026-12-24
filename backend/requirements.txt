@@ -1,7 +1,7 @@
 fastapi
 uvicorn
 groq
-openai-whisper
+transformers
 pytesseract
 pillow
 python-multipart
