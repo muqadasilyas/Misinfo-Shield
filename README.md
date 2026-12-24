@@ -53,7 +53,7 @@ misinfo-shield/
 | Vercel | Frontend hosting |
 | FastAPI | REST API framework |
 | Groq (gpt-oss-20b) | AI inference for misinformation detection |
-| OpenAI Whisper (base) | Audio transcription |
+| Whisper base (Hugging Face Transformers) | Audio transcription |
 | Tesseract OCR | Text extraction from images |
 | Pillow | Image processing |
 | Docker | Containerized deployment |
