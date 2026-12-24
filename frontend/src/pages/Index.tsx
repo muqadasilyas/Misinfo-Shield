@@ -143,8 +143,13 @@ setResult(res.result);
           onAnalyzeImage={handleAnalyzeImage}
           onAnalyzeVoice={handleAnalyzeVoice}
           isAnalyzing={isAnalyzing}
+          onError={setError}
         />
-
+        {error && (
+          <div role="alert" className="mx-auto max-w-3xl rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+            {error}
+          </div>
+        )}
         {isAnalyzing && (
           <div className="flex flex-col items-center gap-3 py-10 animate-pulse-glow">
             <Shield className="h-10 w-10 text-primary" />
