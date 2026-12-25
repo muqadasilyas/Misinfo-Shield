@@ -198,6 +198,4 @@ Misinfo Shield is a research and awareness tool. Results are AI-generated and sh
 Software Engineering Student, NIIT, Lahore  
 [LinkedIn](https://linkedin.com/in/muqadas-ilyas-8681923b5) · muqadasilyas2005@gmail.com
 
-## License
 
-MIT License: free to use, modify, and distribute with attribution.
